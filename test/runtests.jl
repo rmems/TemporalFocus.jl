@@ -12,6 +12,18 @@ include(joinpath(@__DIR__, "..", "experiments", "src", "ExperimentUtils.jl"))
 using .ExperimentUtils
 
 @testset "TemporalFocus" begin
+    @testset "Spikenaut export inventory" begin
+        inventory = read(joinpath(@__DIR__, "..", "docs", "src", "spikenaut.md"), String)
+        mapping_row = r"(?m)^\| `([^`]+)` \| ([^|\r\n]+) \| ([^|\r\n]+) \|\r?$"
+        has_mappings(row) = all(cell -> !isempty(strip(cell)), row.captures[2:3])
+        @test !has_mappings(match(mapping_row, "| `SpikeEvent` |   | FPGA |"))
+        @test !has_mappings(match(mapping_row, "| `SpikeEvent` | Host |  \t |"))
+        rows = filter(has_mappings, collect(eachmatch(mapping_row, inventory)))
+        documented = sort!([Symbol(row.captures[1]) for row in rows])
+        exported = filter(!=(nameof(TemporalFocus)), names(TemporalFocus))
+        @test documented == sort!(exported)
+    end
+
     @testset "Discrete Attention" begin
         q = SpikeTrain([
             SpikeEvent(1, 0.10f0, 1.0f0),

@@ -9,6 +9,7 @@ makedocs(
         "Home" => "index.md",
         "Experiment Gallery" => "experiments.md",
         "API" => "api.md",
+        "Spikenaut host and FPGA mapping" => "spikenaut.md",
     ],
 )
 # Skip deploy on PR builds (no credentials; avoid running deploydocs from untrusted PR code).
